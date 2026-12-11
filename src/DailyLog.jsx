@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import BodyMap from './BodyMap.jsx'
+import Body3D from './Body3D.jsx'
 import { REGION_BY_ID, PAIN_TYPES, INTENSITY_COLORS, INTENSITY_LABELS, VIEWS } from './regions.js'
 import { normalizeEntry } from './storage.js'
+
+const LOG_VIEWS = [
+  { id: '3d', label: '3D 전신' },
+  { id: 'face', label: '얼굴 상세' },
+  { id: 'organs', label: '장기' },
+]
 
 function Scale({ label, value, onChange, low, high }) {
   return (
@@ -46,7 +53,7 @@ function NumberField({ label, unit, value, onChange, step = 1 }) {
 
 export default function DailyLog({ date, setDate, entry, onChange }) {
   const e = normalizeEntry(entry)
-  const [view, setView] = useState('front')
+  const [view, setView] = useState('3d')
   const [selected, setSelected] = useState(null)
 
   const update = (section, patch) => onChange({ ...e, [section]: { ...e[section], ...patch } })
@@ -73,17 +80,21 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
 
       <section className="card">
         <h2>🫀 육체적 건강</h2>
-        <p className="muted">아프거나 불편한 곳을 눌러서 강도와 느낌을 남기세요. 얼굴과 장기는 위쪽 탭에서 자세히 고를 수 있어요.</p>
+        <p className="muted">아프거나 불편한 곳을 눌러서 강도와 느낌을 남기세요. 3D 모델은 돌려볼 수 있고, 이·잇몸·목구멍 같은 안쪽 부위와 장기는 위쪽 탭에서 고를 수 있어요.</p>
         <div className="body-wrap">
           <div className="body-col">
             <div className="seg">
-              {VIEWS.map((v) => (
+              {LOG_VIEWS.map((v) => (
                 <button key={v.id} type="button" className={view === v.id ? 'on' : ''} onClick={() => setView(v.id)}>
                   {v.label}
                 </button>
               ))}
             </div>
-            <BodyMap view={view} fills={fills} selected={selected} onSelect={(id) => setSelected(id)} />
+            {view === '3d' ? (
+              <Body3D fills={fills} selected={selected} onSelect={(id) => setSelected(id)} />
+            ) : (
+              <BodyMap view={view} fills={fills} selected={selected} onSelect={(id) => setSelected(id)} />
+            )}
             <button
               type="button"
               className={'chip whole' + (selected === 'general_whole' ? ' on' : '')}
@@ -151,7 +162,7 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
                 )}
               </div>
             ) : (
-              <p className="muted">왼쪽 인체 그림에서 부위를 선택하세요.</p>
+              <p className="muted">인체 모델에서 부위를 선택하세요.</p>
             )}
 
             {painList.length > 0 && (
@@ -165,7 +176,8 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
                         className="linkish"
                         onClick={() => {
                           const rv = REGION_BY_ID[id]?.view
-                          if (VIEWS.some((v) => v.id === rv)) setView(rv)
+                          if (rv === 'organs' || (rv === 'face' && view === 'face')) setView(rv)
+                          else if (rv === 'front' || rv === 'back' || rv === 'face') setView('3d')
                           setSelected(id)
                         }}
                       >

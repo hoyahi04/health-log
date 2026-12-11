@@ -11,6 +11,14 @@
 - **통계**: 한 달간 자주 아팠던 부위 히트맵, 영역별 점수 추이(14/30/90일), 수면 시간 그래프
 - **백업**: JSON 내보내기/가져오기, 전체 삭제
 
+## 3D 인체 모델
+- 모델: [MakeHuman](https://github.com/makehumancommunity/makehuman) 기본 메시 (CC0 1.0). 눈썹·머리카락·생식기 같은 보조 메시는 뺐어요.
+- 부위 구분: `tools/segment.py`가 관절 위치를 기준으로 면마다 부위를 정해서 `public/models/body.bin`을 만들어요.
+  ```bash
+  python3 tools/segment.py path/to/base.obj public/models
+  ```
+- 렌더링: three.js (돌리기·확대, 누르면 부위 선택, 통증 강도에 따라 피부색이 변해요)
+
 ## 데이터와 개인정보
 기록은 **브라우저의 localStorage에만** 저장돼요. 이 레포나 서버로는 아무것도 전송되지 않아요.
 기기 간에 옮기려면 백업 탭에서 내보낸 JSON을 다른 기기에서 가져오세요. 백업 파일은 레포에 커밋하지 마세요 (`.gitignore`에 등록되어 있어요).

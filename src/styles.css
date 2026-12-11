@@ -57,7 +57,7 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
 .num em { font-style: normal; color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 20px; }
 
-.body-wrap { display: grid; grid-template-columns: 290px 1fr; gap: 18px; }
+.body-wrap { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
 .body-col { display: flex; flex-direction: column; align-items: center; }
 .seg { display: inline-flex; background: #e9edf1; border-radius: 9px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; }
@@ -108,3 +108,12 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
   .seg button { padding: 5px 9px; }
   nav button { padding: 7px 9px; }
 }
+
+.body3d { position: relative; width: 100%; margin-top: 8px; }
+.body3d-canvas { width: 100%; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #ffffff, #eef2f6 70%); touch-action: none; overflow: hidden; }
+.body3d-canvas canvas { display: block; cursor: pointer; }
+.body3d-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); pointer-events: none; }
+.body3d-hover { position: absolute; top: 8px; left: 8px; background: rgba(31,41,51,.85); color: #fff; font-size: .8rem; padding: 3px 8px; border-radius: 6px; pointer-events: none; }
+.body3d-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.body3d-btns button { padding: 4px 10px; font-size: .85rem; }
+.hint.center { text-align: center; margin: 6px 0 0; }
