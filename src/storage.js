@@ -41,13 +41,15 @@ export function mergeIncoming(data, incoming) {
     const n = normalizeEntry(inc)
     const pick = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, b[k] !== null && b[k] !== '' && b[k] !== undefined ? b[k] : a[k]]))
     entries[date] = {
+      updatedAt: Date.now(),
       pains: { ...cur.pains, ...n.pains },
       mental: pick(cur.mental, n.mental),
       social: pick(cur.social, n.social),
       common: pick(cur.common, n.common),
     }
   }
-  return { ...data, settings: { ...(data.settings || {}), ...(incoming.settings || {}) }, entries }
+  const settings = incoming.settings ? { ...(data.settings || {}), ...incoming.settings, updatedAt: Date.now() } : data.settings || {}
+  return { ...data, settings, entries }
 }
 
 export function readHashImport() {

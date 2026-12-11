@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
-import { todayStr } from './storage.js'
+import { todayStr, isEntryEmpty } from './storage.js'
 
 export default function Backup({ data, setData }) {
   const fileRef = useRef(null)
   const [msg, setMsg] = useState('')
-  const count = Object.keys(data.entries).length
+  const count = Object.values(data.entries).filter((e) => !isEntryEmpty(e)).length
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -26,7 +26,9 @@ export default function Backup({ data, setData }) {
       if (!parsed || typeof parsed.entries !== 'object') throw new Error('형식이 맞지 않아요')
       const incoming = Object.keys(parsed.entries).length
       // 같은 날짜는 가져온 파일 기준으로 덮어써요
-      setData({ version: 1, settings: { ...(data.settings || {}), ...(parsed.settings || {}) }, entries: { ...data.entries, ...parsed.entries } })
+      const now = Date.now()
+      const stamped = Object.fromEntries(Object.entries(parsed.entries).map(([d, e]) => [d, { ...e, updatedAt: now }]))
+      setData({ version: 1, settings: { ...(data.settings || {}), ...(parsed.settings || {}), updatedAt: now }, entries: { ...data.entries, ...stamped } })
       setMsg(`${incoming}일치 기록을 가져왔어요. 같은 날짜는 파일 내용으로 바뀌었어요.`)
     } catch (err) {
       setMsg('가져오기 실패: ' + err.message)
@@ -37,7 +39,8 @@ export default function Backup({ data, setData }) {
     if (!count) return
     const typed = prompt(`모든 기록(${count}일치)을 지우려면 "삭제"라고 입력하세요. 먼저 내보내기를 해두세요.`)
     if (typed === '삭제') {
-      setData({ version: 1, settings: {}, entries: {} })
+      const now = Date.now()
+      setData({ version: 1, settings: { updatedAt: now }, entries: Object.fromEntries(Object.keys(data.entries).map((d) => [d, { updatedAt: now }])) })
       setMsg('모든 기록을 지웠어요.')
     }
   }
@@ -47,8 +50,7 @@ export default function Backup({ data, setData }) {
       <section className="card">
         <h2>💾 백업</h2>
         <p>
-          기록은 <b>이 브라우저에만</b> 저장돼요 (현재 {count}일치). 서버나 GitHub로는 전송되지 않아요.
-          브라우저 데이터를 지우거나 다른 기기에서 열면 기록이 보이지 않으니, 가끔 내보내기로 백업해 두세요.
+          현재 {count}일치 기록이 있어요. 로그인하지 않았다면 기록은 이 브라우저에만 저장되니, 가끔 내보내기로 백업해 두세요.
         </p>
         <div className="row">
           <button type="button" className="primary" onClick={exportJson}>JSON으로 내보내기</button>
