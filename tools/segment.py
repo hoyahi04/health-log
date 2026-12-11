@@ -1,11 +1,22 @@
 # MakeHuman CC0 base mesh -> body.bin (positions, indices, face region) + regions json
 import sys, json, math, struct
+# 사용법: segment.py base.obj outdir [target.target:weight ...]
 src, outdir = sys.argv[1], sys.argv[2]
 V=[];groups={};cur=None
 for line in open(src):
-    if line.startswith('v '): V.append(tuple(map(float,line.split()[1:4])))
+    if line.startswith('v '): V.append(list(map(float,line.split()[1:4])))
     elif line.startswith('g '): cur=line.split()[1]; groups.setdefault(cur,[])
     elif line.startswith('f '): groups[cur].append([int(t.split('/')[0])-1 for t in line.split()[1:]])
+# MakeHuman 체형 타깃 적용 (예: 남성). 부위 구분은 기본 메시 기준으로 하고, 출력 좌표만 바꿔요.
+V0=[tuple(v) for v in V]
+for arg in sys.argv[3:]:
+    path, w = arg.rsplit(':', 1); w = float(w)
+    for line in open(path):
+        if not line.strip() or line.startswith('#'): continue
+        i, dx, dy, dz = line.split(); i = int(i)
+        V[i][0] += w*float(dx); V[i][1] += w*float(dy); V[i][2] += w*float(dz)
+OUT=[tuple(v) for v in V]
+V=V0
 def cen(g):
     vs={i for f in groups[g] for i in f}; n=len(vs)
     return tuple(sum(V[i][k] for i in vs)/n for k in range(3))
@@ -141,7 +152,7 @@ for f,g in zip(faces,fgroup):
         tris.append(t); treg.append(ridx[reg])
 with open(f'{outdir}/body.bin','wb') as fo:
     fo.write(struct.pack('<III',len(P),len(tris),len(regions)))
-    fo.write(struct.pack(f'<{len(P)*3}f',*[c for p in P for c in p]))
+    fo.write(struct.pack(f'<{len(P)*3}f',*[c for i in used for c in OUT[i]]))
     fo.write(struct.pack(f'<{len(tris)*3}H',*[i for t in tris for i in t]))
     fo.write(struct.pack(f'<{len(treg)}B',*treg))
 json.dump(regions,open(f'{outdir}/body-regions.json','w'),ensure_ascii=False)

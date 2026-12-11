@@ -15,8 +15,12 @@
 - 모델: [MakeHuman](https://github.com/makehumancommunity/makehuman) 기본 메시 (CC0 1.0). 눈썹·머리카락·생식기 같은 보조 메시는 뺐어요.
 - 부위 구분: `tools/segment.py`가 관절 위치를 기준으로 면마다 부위를 정해서 `public/models/body.bin`을 만들어요.
   ```bash
-  python3 tools/segment.py path/to/base.obj public/models
+  # 남성 체형 (MakeHuman macrodetails 타깃, 인종 3종 균등 혼합)
+  T=makehuman/data/targets/macrodetails
+  python3 tools/segment.py path/to/base.obj public/models \
+    $T/asian-male-young.target:0.3333 $T/african-male-young.target:0.3334 $T/caucasian-male-young.target:0.3333
   ```
+  부위 구분은 기본 메시 기준으로 계산하고, 출력 좌표에만 체형 타깃을 적용해요.
 - 렌더링: three.js (돌리기·확대, 누르면 부위 선택, 통증 강도에 따라 피부색이 변해요)
 
 ## 데이터와 개인정보

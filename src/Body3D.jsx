@@ -37,9 +37,9 @@ const PRESETS = {
   back: [0, 1, -36],
   left: [36, 1, 0],
   right: [-36, 1, 0],
-  face: [0, 7.2, 9],
+  face: [0, 7.9, 9.5],
 }
-const PRESET_TARGET = { face: [0, 7.1, 0.6] }
+const PRESET_TARGET = { face: [0, 7.75, 0.6] }
 
 export default function Body3D({ fills = {}, selected, onSelect, height = 520 }) {
   const mountRef = useRef(null)
