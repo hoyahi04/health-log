@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import BodyMap from './BodyMap.jsx'
-import { REGION_BY_ID, PAIN_TYPES, INTENSITY_COLORS, INTENSITY_LABELS } from './regions.js'
+import { REGION_BY_ID, PAIN_TYPES, INTENSITY_COLORS, INTENSITY_LABELS, VIEWS } from './regions.js'
 import { normalizeEntry } from './storage.js'
 
 function Scale({ label, value, onChange, low, high }) {
@@ -73,14 +73,25 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
 
       <section className="card">
         <h2>🫀 육체적 건강</h2>
-        <p className="muted">아픈 곳을 눌러서 강도와 느낌을 남기세요.</p>
+        <p className="muted">아프거나 불편한 곳을 눌러서 강도와 느낌을 남기세요. 얼굴과 장기는 위쪽 탭에서 자세히 고를 수 있어요.</p>
         <div className="body-wrap">
           <div className="body-col">
             <div className="seg">
-              <button type="button" className={view === 'front' ? 'on' : ''} onClick={() => setView('front')}>앞면</button>
-              <button type="button" className={view === 'back' ? 'on' : ''} onClick={() => setView('back')}>뒷면</button>
+              {VIEWS.map((v) => (
+                <button key={v.id} type="button" className={view === v.id ? 'on' : ''} onClick={() => setView(v.id)}>
+                  {v.label}
+                </button>
+              ))}
             </div>
             <BodyMap view={view} fills={fills} selected={selected} onSelect={(id) => setSelected(id)} />
+            <button
+              type="button"
+              className={'chip whole' + (selected === 'general_whole' ? ' on' : '')}
+              style={e.pains.general_whole ? { background: INTENSITY_COLORS[e.pains.general_whole.intensity], borderColor: INTENSITY_COLORS[e.pains.general_whole.intensity] } : undefined}
+              onClick={() => setSelected('general_whole')}
+            >
+              전신 (몸살·열·피로)
+            </button>
             <div className="legend">
               {[1, 2, 3, 4, 5].map((n) => (
                 <span key={n}><i style={{ background: INTENSITY_COLORS[n] }} />{n}</span>
@@ -94,7 +105,7 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
                 <h3>{REGION_BY_ID[selected].name}</h3>
                 {!sel ? (
                   <button type="button" className="primary" onClick={() => setPain(selected, {})}>
-                    여기가 아파요
+                    여기가 불편해요
                   </button>
                 ) : (
                   <>
@@ -153,7 +164,8 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
                         type="button"
                         className="linkish"
                         onClick={() => {
-                          setView(REGION_BY_ID[id]?.view || 'front')
+                          const rv = REGION_BY_ID[id]?.view
+                          if (VIEWS.some((v) => v.id === rv)) setView(rv)
                           setSelected(id)
                         }}
                       >

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import BodyMap from './BodyMap.jsx'
-import { REGIONS, REGION_BY_ID } from './regions.js'
+import { REGIONS, REGION_BY_ID, VIEWS } from './regions.js'
 import { scores, normalizeEntry, todayStr } from './storage.js'
 import { DOMAIN_COLORS, DOMAIN_NAMES } from './History.jsx'
 
@@ -35,7 +35,7 @@ export default function Stats({ entries }) {
   const titles = Object.fromEntries(
     Object.keys(counts).map((id) => [id, `${REGION_BY_ID[id]?.name}: ${counts[id]}일, 평균 강도 ${(sums[id] / counts[id]).toFixed(1)}`])
   )
-  const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 5)
+  const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 8)
 
   const move = (delta) => {
     const d = new Date(ym.y, ym.m + delta, 1)
@@ -60,8 +60,14 @@ export default function Stats({ entries }) {
           <button type="button" className="ghost" onClick={() => move(1)}>›</button>
         </div>
         <div className="heat-wrap">
-          <BodyMap view="front" fills={fills} titles={titles} />
-          <BodyMap view="back" fills={fills} titles={titles} />
+          <div className="heat-maps">
+            {VIEWS.map((v) => (
+              <div key={v.id} className="heat-map">
+                <BodyMap view={v.id} fills={fills} titles={titles} showLabel={false} />
+                <span>{v.label}</span>
+              </div>
+            ))}
+          </div>
           <div className="heat-side">
             <div className="sub">많이 아팠던 부위</div>
             {top.length ? (

@@ -57,13 +57,17 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
 .num em { font-style: normal; color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 20px; }
 
-.body-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+.body-wrap { display: grid; grid-template-columns: 290px 1fr; gap: 18px; }
 .body-col { display: flex; flex-direction: column; align-items: center; }
 .seg { display: inline-flex; background: #e9edf1; border-radius: 9px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; }
 .seg button.on { background: #fff; font-weight: 600; }
-.bodymap { width: 100%; max-width: 210px; height: auto; margin-top: 8px; }
-.bodymap .region { stroke: #fff; stroke-width: 1.5; transition: fill .15s; }
+.bodymap { width: 100%; max-width: 230px; height: auto; margin-top: 8px; }
+.bodymap.view-face, .bodymap.view-organs { max-width: 280px; }
+.bodymap .silhouette > * { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
+.bodymap .region:not(.filled) { fill: #dde4ec; }
+.chip.whole { margin-top: 8px; font-size: .85rem; }
+.bodymap .region { stroke: #fff; stroke-width: 1.2; transition: fill .15s; }
 .bodymap .region.clickable { cursor: pointer; }
 .bodymap .region.clickable:hover { stroke: #94a3b8; }
 .bodymap .region.selected { stroke: var(--accent); stroke-width: 2.5; }
@@ -90,14 +94,17 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
 .summary ul { margin: 4px 0 0; padding-left: 18px; }
 .diary { color: var(--muted); margin-top: 2px; }
 
-.heat-wrap { display: grid; grid-template-columns: 160px 160px 1fr; gap: 12px; align-items: start; }
+.heat-wrap { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.heat-maps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; }
+.heat-map { display: flex; flex-direction: column; align-items: center; font-size: .8rem; color: var(--muted); }
+.heat-map .bodymap { max-width: 170px; }
 .chart svg { width: 100%; height: auto; }
 .chart .grid { stroke: var(--line); }
 .chart .axis { font-size: 11px; fill: var(--muted); }
 
 @media (max-width: 620px) {
   .body-wrap { grid-template-columns: 1fr; }
-  .heat-wrap { grid-template-columns: 1fr 1fr; }
-  .heat-side { grid-column: 1 / -1; }
+  .heat-maps { grid-template-columns: 1fr 1fr; }
+  .seg button { padding: 5px 9px; }
   nav button { padding: 7px 9px; }
 }

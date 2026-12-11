@@ -1,46 +1,135 @@
-// 인체 부위 정의. 앞면은 보는 사람 기준 왼쪽이 '오른쪽', 뒷면은 보는 사람 기준 왼쪽이 '왼쪽'이에요.
-// shape: ['ellipse', cx, cy, rx, ry] | ['rect', x, y, w, h, r]
+// 인체 부위 정의.
+// 앞면·얼굴·장기 화면은 거울처럼 보여서, 보는 사람 기준 왼쪽이 몸의 '오른쪽'이에요.
+// 뒷면은 보는 사람 기준 왼쪽이 몸의 '왼쪽'이에요.
+// shape: ['ellipse', cx, cy, rx, ry] | ['rect', x, y, w, h, r] | ['path', d]
 
-const L = 'viewer-left'
-const R = 'viewer-right'
-
-const sides = (view, side) => {
-  // 사람 기준 좌우 이름
-  if (view === 'front') return side === L ? '오른쪽' : '왼쪽'
-  return side === L ? '왼쪽' : '오른쪽'
-}
-
-const pair = (view, key, name, leftShape, rightShape) => [
-  { id: `${view}_${key}_${side(view, L)}`, view, name: `${sides(view, L)} ${name}`, shape: leftShape },
-  { id: `${view}_${key}_${side(view, R)}`, view, name: `${sides(view, R)} ${name}`, shape: rightShape },
+export const VIEWS = [
+  { id: 'front', label: '앞면', viewBox: '20 0 160 445' },
+  { id: 'back', label: '뒷면', viewBox: '20 0 160 445' },
+  { id: 'face', label: '얼굴', viewBox: '10 0 180 240' },
+  { id: 'organs', label: '장기', viewBox: '30 0 140 300' },
 ]
-const side = (view, s) => (sides(view, s) === '오른쪽' ? 'r' : 'l')
 
-function build(view) {
+const mirrored = (view) => view !== 'back'
+
+// 보는 사람 기준 왼쪽(viewerLeft=true)에 있는 부위가 몸의 어느 쪽인지
+const sideOf = (view, viewerLeft) => ((viewerLeft === mirrored(view)) ? 'r' : 'l')
+const sideName = { r: '오른쪽', l: '왼쪽' }
+
+// 좌우 대칭 부위. leftShape 는 보는 사람 기준 왼쪽 도형, 오른쪽은 x=100 기준으로 뒤집어서 만들어요.
+function mirrorShape(s) {
+  if (s[0] === 'ellipse') return ['ellipse', 200 - s[1], s[2], s[3], s[4]]
+  if (s[0] === 'rect') return ['rect', 200 - s[1] - s[3], s[2], s[3], s[4], s[5]]
+  return ['path', s[1], !s[2]]
+}
+function pair(view, key, name, leftShape) {
+  return [true, false].map((viewerLeft) => {
+    const side = sideOf(view, viewerLeft)
+    return {
+      id: `${view}_${key}_${side}`,
+      view,
+      name: `${sideName[side]} ${name}`,
+      shape: viewerLeft ? leftShape : mirrorShape(leftShape),
+    }
+  })
+}
+const one = (view, key, name, shape) => ({ id: `${view}_${key}`, view, name, shape })
+
+// 팔다리는 앞/뒤 공통 위치
+function limbs(view) {
   const f = view === 'front'
   return [
-    { id: `${view}_head`, view, name: f ? '머리·얼굴' : '뒷머리', shape: ['ellipse', 100, 40, 26, 32] },
-    { id: `${view}_neck`, view, name: f ? '목(앞)' : '뒷목', shape: ['rect', 88, 70, 24, 18, 6] },
-    ...pair(view, 'shoulder', '어깨', ['ellipse', 60, 98, 18, 13], ['ellipse', 140, 98, 18, 13]),
-    { id: `${view}_upper`, view, name: f ? '가슴' : '등(위)', shape: ['rect', 72, 88, 56, 52, 12] },
-    { id: `${view}_mid`, view, name: f ? '배' : '허리', shape: ['rect', 74, 142, 52, 44, 10] },
-    { id: `${view}_pelvis`, view, name: f ? '골반·아랫배' : '엉덩이', shape: ['rect', 72, 188, 56, 34, 12] },
-    ...pair(view, 'upperarm', '위팔', ['rect', 38, 110, 20, 60, 9], ['rect', 142, 110, 20, 60, 9]),
-    ...pair(view, 'elbow', '팔꿈치', ['ellipse', 46, 178, 10, 9], ['ellipse', 154, 178, 10, 9]),
-    ...pair(view, 'forearm', '아래팔', ['rect', 34, 188, 18, 54, 8], ['rect', 148, 188, 18, 54, 8]),
-    ...pair(view, 'hand', f ? '손' : '손등', ['ellipse', 42, 258, 11, 15], ['ellipse', 158, 258, 11, 15]),
-    ...pair(view, 'thigh', f ? '허벅지(앞)' : '허벅지(뒤)', ['rect', 74, 224, 25, 84, 11], ['rect', 101, 224, 25, 84, 11]),
-    ...pair(view, 'knee', f ? '무릎' : '오금', ['ellipse', 86, 318, 12, 11], ['ellipse', 114, 318, 12, 11]),
-    ...pair(view, 'shin', f ? '정강이' : '종아리', ['rect', 76, 331, 21, 80, 10], ['rect', 103, 331, 21, 80, 10]),
-    ...pair(view, 'foot', f ? '발' : '발뒤꿈치', ['ellipse', 86, 424, 13, 9], ['ellipse', 114, 424, 13, 9]),
+    ...pair(view, 'shoulder', '어깨', ['ellipse', 66, 90, 13, 10]),
+    ...pair(view, 'upperarm', f ? '위팔(이두)' : '위팔(삼두)', ['rect', 46, 101, 16, 56, 8]),
+    ...pair(view, 'elbow', '팔꿈치', ['ellipse', 50, 165, 8, 7]),
+    ...pair(view, 'forearm', '아래팔', ['rect', 40, 174, 15, 52, 7]),
+    ...pair(view, 'wrist', '손목', ['ellipse', 43, 232, 7, 4.5]),
+    ...pair(view, 'hand', f ? '손바닥·손가락' : '손등', ['ellipse', 40, 251, 9.5, 13]),
+    ...pair(view, 'thigh', f ? '허벅지 앞' : '허벅지 뒤', ['rect', 76, 222, 21, 82, 10]),
+    ...pair(view, 'knee', f ? '무릎' : '오금', ['ellipse', 87, 314, 10, 9]),
+    ...pair(view, 'shin', f ? '정강이' : '종아리', ['rect', 78, 326, 18, 76, 9]),
+    ...pair(view, 'ankle', f ? '발목' : '아킬레스건', ['ellipse', 88, 409, 7.5, 5]),
+    ...pair(view, 'foot', f ? '발등·발가락' : '발뒤꿈치', ['ellipse', 87, 424, 12, 7]),
   ]
 }
 
-export const REGIONS = [...build('front'), ...build('back')]
-export const REGION_BY_ID = Object.fromEntries(REGIONS.map((r) => [r.id, r]))
+const FRONT = [
+  one('front', 'head', '머리', ['ellipse', 100, 36, 21, 25]),
+  one('front', 'neck', '목 앞', ['rect', 90, 63, 20, 14, 5]),
+  ...pair('front', 'chest', '가슴', ['rect', 73, 86, 26, 40, 9]),
+  one('front', 'epigastric', '명치', ['rect', 85, 129, 30, 20, 7]),
+  ...pair('front', 'flank', '옆구리', ['rect', 72, 129, 11, 46, 5]),
+  one('front', 'belly', '배꼽 주변', ['rect', 85, 151, 30, 24, 7]),
+  one('front', 'lowerbelly', '아랫배', ['rect', 77, 177, 46, 23, 9]),
+  ...pair('front', 'groin', '사타구니', ['rect', 78, 202, 21, 16, 6]),
+  ...limbs('front'),
+]
 
-export const PAIN_TYPES = ['뻐근함', '찌릿함', '쑤심', '욱신거림', '저림', '당김', '가려움', '기타']
+const BACK = [
+  one('back', 'head', '뒤통수', ['ellipse', 100, 36, 21, 25]),
+  one('back', 'neck', '뒷목', ['rect', 90, 63, 20, 14, 5]),
+  ...pair('back', 'scapula', '날개뼈', ['rect', 73, 86, 21, 38, 9]),
+  one('back', 'upperspine', '등 가운데(척추)', ['rect', 96, 86, 8, 40, 4]),
+  one('back', 'midback', '등 아래', ['rect', 75, 127, 50, 22, 7]),
+  ...pair('back', 'lowback', '허리', ['rect', 75, 151, 24, 30, 8]),
+  one('back', 'tailbone', '꼬리뼈', ['ellipse', 100, 189, 5, 7]),
+  ...pair('back', 'buttock', '엉덩이', ['ellipse', 87, 203, 12, 16]),
+  ...limbs('back'),
+]
 
-// 강도 1~5 색
-export const INTENSITY_COLORS = ['#e9edf1', '#fde68a', '#fbbf24', '#f97316', '#dc2626', '#7f1d1d']
+const FACE = [
+  one('face', 'scalp', '머리·두피(두통)', ['ellipse', 100, 44, 52, 25]),
+  one('face', 'forehead', '이마', ['rect', 60, 70, 80, 22, 10]),
+  ...pair('face', 'temple', '관자놀이', ['ellipse', 41, 94, 8, 14]),
+  ...pair('face', 'eye', '눈', ['ellipse', 76, 106, 13, 7]),
+  ...pair('face', 'ear', '귀', ['ellipse', 27, 115, 9, 19]),
+  one('face', 'nose', '코', ['path', 'M100 112 C 94 124, 89 136, 90 142 Q 100 149 110 142 C 111 136, 106 124, 100 112 Z']),
+  ...pair('face', 'cheek', '볼', ['ellipse', 67, 138, 13, 13]),
+  ...pair('face', 'jaw_joint', '턱관절', ['ellipse', 44, 146, 6, 10]),
+  one('face', 'lips', '입·입술', ['ellipse', 100, 165, 19, 8]),
+  one('face', 'teeth', '이·잇몸', ['rect', 88, 162, 24, 6, 3]),
+  one('face', 'chin', '턱', ['ellipse', 100, 186, 22, 9]),
+  one('face', 'throat', '목구멍(인후)', ['rect', 88, 206, 24, 18, 6]),
+  ...pair('face', 'neck_side', '목 옆(림프절)', ['ellipse', 75, 214, 8, 10]),
+]
+
+const ORGANS = [
+  one('organs', 'thyroid', '갑상선', ['path', 'M88 24 Q 94 18 100 24 Q 106 18 112 24 Q 112 32 104 31 L 96 31 Q 88 32 88 24 Z']),
+  ...pair('organs', 'lung', '폐', ['path', 'M95 44 C 80 40, 62 56, 58 82 C 55 104, 58 118, 70 118 C 82 118, 92 112, 94 100 Z']),
+  one('organs', 'esophagus', '식도', ['rect', 97, 34, 6, 64, 3]),
+  one('organs', 'heart', '심장', ['path', 'M100 86 C 96 78, 108 76, 112 82 C 118 78, 128 84, 124 94 C 120 104, 110 110, 104 114 C 100 106, 96 96, 100 86 Z']),
+  one('organs', 'liver', '간', ['path', 'M58 124 C 70 116, 102 116, 112 124 C 108 134, 96 138, 84 146 C 72 152, 60 148, 58 138 Z']),
+  one('organs', 'gallbladder', '담낭', ['ellipse', 84, 148, 5, 6]),
+  one('organs', 'stomach', '위', ['path', 'M108 126 C 120 118, 138 122, 138 136 C 138 152, 122 160, 110 156 C 102 152, 108 144, 114 140 C 110 136, 104 132, 108 126 Z']),
+  one('organs', 'spleen', '비장', ['ellipse', 144, 132, 6, 11]),
+  one('organs', 'pancreas', '췌장', ['path', 'M92 160 Q 110 154 136 158 Q 138 164 132 165 Q 110 166 94 167 Q 88 164 92 160 Z']),
+  one('organs', 'colon', '대장', ['path', 'M68 176 C 68 168, 132 168, 132 176 L 134 228 C 134 236, 126 238, 122 232 L 122 184 L 78 184 L 78 232 C 74 238, 66 236, 66 228 Z']),
+  ...pair('organs', 'kidney', '신장(콩팥)', ['path', 'M68 168 C 60 170, 58 188, 66 194 C 72 196, 74 190, 72 182 C 74 176, 74 168, 68 168 Z']),
+  one('organs', 'small_intestine', '소장', ['ellipse', 100, 208, 20, 22]),
+  one('organs', 'appendix', '맹장(충수)', ['ellipse', 74, 242, 4, 7]),
+  one('organs', 'bladder', '방광', ['ellipse', 100, 250, 13, 9]),
+  one('organs', 'genital', '생식기', ['ellipse', 100, 272, 10, 7]),
+]
+
+// 화면 밖 부위 (전신 증상)
+const GENERAL = [{ id: 'general_whole', view: 'general', name: '전신(몸살·열·피로)', shape: null }]
+
+export const REGIONS = [...FRONT, ...BACK, ...FACE, ...ORGANS, ...GENERAL]
+
+// 예전 버전 부위 이름 (기존 기록 표시용)
+const LEGACY = {
+  front_upper: '가슴', front_mid: '배', front_pelvis: '골반·아랫배',
+  back_upper: '등(위)', back_mid: '허리', back_pelvis: '엉덩이',
+}
+export const REGION_BY_ID = {
+  ...Object.fromEntries(Object.entries(LEGACY).map(([id, name]) => [id, { id, name, view: id.split('_')[0], shape: null }])),
+  ...Object.fromEntries(REGIONS.map((r) => [r.id, r])),
+}
+
+export const PAIN_TYPES = [
+  '뻐근함', '찌릿함', '쑤심', '욱신거림', '저림', '결림', '당김', '따가움',
+  '화끈거림', '가려움', '부음', '더부룩함', '메스꺼움', '답답함', '기타',
+]
+
+export const INTENSITY_COLORS = ['#e2e8f0', '#fde68a', '#fbbf24', '#f97316', '#dc2626', '#7f1d1d']
 export const INTENSITY_LABELS = ['', '살짝', '약간', '보통', '심함', '매우 심함']
