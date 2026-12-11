@@ -63,7 +63,8 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
 .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; }
 .seg button.on { background: #fff; font-weight: 600; }
 .bodymap { width: 100%; max-width: 230px; height: auto; margin-top: 8px; }
-.bodymap.view-face, .bodymap.view-organs { max-width: 280px; }
+.bodymap.view-face, .bodymap.view-organs, .bodymap.view-mouth { max-width: 280px; }
+.bodymap .mouth-labels text { font-size: 10px; fill: var(--muted); }
 .bodymap .silhouette > * { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
 .bodymap .region:not(.filled) { fill: #dde4ec; }
 .chip.whole { margin-top: 8px; font-size: .85rem; }
@@ -117,3 +118,8 @@ button.linkish { border: 0; padding: 4px 0; background: none; display: flex; ali
 .body3d-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
 .body3d-btns button { padding: 4px 10px; font-size: .85rem; }
 .hint.center { text-align: center; margin: 6px 0 0; }
+.quit .quit-days { color: #059669; margin-left: 6px; }
+.quit-ms { font-size: .9rem; margin: 4px 0; }
+button.ghost.small { font-size: .85rem; color: var(--muted); }
+.field input[type=date] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.notice { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; cursor: pointer; }

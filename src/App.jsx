@@ -3,7 +3,8 @@ import DailyLog from './DailyLog.jsx'
 import History from './History.jsx'
 import Stats from './Stats.jsx'
 import Backup from './Backup.jsx'
-import { loadData, saveData, todayStr, isEntryEmpty } from './storage.js'
+import QuitCard from './QuitCard.jsx'
+import { loadData, saveData, todayStr, isEntryEmpty, readHashImport, mergeIncoming } from './storage.js'
 
 const TABS = [
   ['log', '오늘 기록'],
@@ -13,7 +14,17 @@ const TABS = [
 ]
 
 export default function App() {
-  const [data, setData] = useState(loadData)
+  const [data, setData] = useState(() => {
+    const d = loadData()
+    const inc = readHashImport()
+    if (!inc) return d
+    history.replaceState(null, '', location.pathname + location.search)
+    const items = Object.keys(inc.entries || {}).sort()
+    if (inc.settings?.quitDate) items.push('금연 시작일 ' + inc.settings.quitDate)
+    window.__imported = items
+    return mergeIncoming(d, inc)
+  })
+  const [notice, setNotice] = useState(() => (window.__imported ? `링크로 받은 기록을 추가했어요: ${window.__imported.join(', ')}` : ''))
   const [tab, setTab] = useState('log')
   const [date, setDate] = useState(todayStr())
 
@@ -41,7 +52,21 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {tab === 'log' && <DailyLog date={date} setDate={setDate} entry={data.entries[date]} onChange={setEntry} />}
+        {notice && (
+          <div className="notice" onClick={() => setNotice('')}>
+            {notice} <span className="hint">(눌러서 닫기)</span>
+          </div>
+        )}
+        {tab === 'log' && (
+          <>
+            <QuitCard
+              quitDate={data.settings?.quitDate || ''}
+              entries={data.entries}
+              onChange={(quitDate) => setData((d) => ({ ...d, settings: { ...(d.settings || {}), quitDate } }))}
+            />
+            <DailyLog date={date} setDate={setDate} entry={data.entries[date]} onChange={setEntry} />
+          </>
+        )}
         {tab === 'history' && (
           <History
             entries={data.entries}

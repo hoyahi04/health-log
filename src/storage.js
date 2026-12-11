@@ -13,7 +13,7 @@ export function emptyEntry() {
     pains: {}, // regionId -> { intensity 1-5, type, memo }
     mental: { mood: null, stress: null, anxiety: null, diary: '' },
     social: { people: null, quality: null, loneliness: null, note: '' },
-    common: { sleep: null, exercise: null, alcohol: null, meds: '' },
+    common: { sleep: null, exercise: null, alcohol: null, coffee: null, smoke: null, craving: null, meds: '', note: '' },
   }
 }
 
@@ -31,6 +31,42 @@ export function loadData() {
 
 export function saveData(data) {
   localStorage.setItem(KEY, JSON.stringify(data))
+}
+
+// 링크(#add=...)로 받은 기록을 기존 기록에 합쳐요. 링크의 # 뒷부분은 서버로 전송되지 않아요.
+export function mergeIncoming(data, incoming) {
+  const entries = { ...data.entries }
+  for (const [date, inc] of Object.entries(incoming.entries || {})) {
+    const cur = normalizeEntry(entries[date])
+    const n = normalizeEntry(inc)
+    const pick = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, b[k] !== null && b[k] !== '' && b[k] !== undefined ? b[k] : a[k]]))
+    entries[date] = {
+      pains: { ...cur.pains, ...n.pains },
+      mental: pick(cur.mental, n.mental),
+      social: pick(cur.social, n.social),
+      common: pick(cur.common, n.common),
+    }
+  }
+  return { ...data, settings: { ...(data.settings || {}), ...(incoming.settings || {}) }, entries }
+}
+
+export function readHashImport() {
+  const m = location.hash.match(/^#add=([A-Za-z0-9_-]+=*)$/)
+  if (!m) return null
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/')
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    return JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    return null
+  }
+}
+
+// 금연 며칠째인지 (시작일 = 1일째)
+export function quitDays(quitDate, today = todayStr()) {
+  if (!quitDate) return null
+  const a = new Date(quitDate + 'T00:00:00'), b = new Date(today + 'T00:00:00')
+  return Math.round((b - a) / 86400000) + 1
 }
 
 export function normalizeEntry(e) {

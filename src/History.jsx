@@ -116,8 +116,9 @@ function Summary({ e }) {
         {e.social.note && <div className="diary">{e.social.note}</div>}
       </div>
       <div>
-        <b>생활</b> 수면 {show(e.common.sleep, '시간')} · 운동 {show(e.common.exercise, '분')} · 음주 {show(e.common.alcohol, '잔')}
+        <b>생활</b> 수면 {show(e.common.sleep, '시간')} · 운동 {show(e.common.exercise, '분')} · 음주 {show(e.common.alcohol, '잔')} · 커피 {show(e.common.coffee, '잔')} · 흡연 {show(e.common.smoke, '개비')} · 흡연 욕구 {show(e.common.craving)}
         {e.common.meds && ` · 약: ${e.common.meds}`}
+        {e.common.note && <div className="diary">{e.common.note}</div>}
       </div>
     </div>
   )

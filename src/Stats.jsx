@@ -48,7 +48,8 @@ export default function Stats({ entries }) {
     const d = new Date()
     d.setDate(d.getDate() - i)
     const ds = todayStr(d)
-    series.push({ date: ds, ...scores(entries[ds]), sleep: normalizeEntry(entries[ds]).common.sleep })
+    const c = normalizeEntry(entries[ds]).common
+    series.push({ date: ds, ...scores(entries[ds]), sleep: c.sleep, craving: c.craving, smoke: c.smoke })
   }
 
   return (
@@ -98,6 +99,12 @@ export default function Stats({ entries }) {
         </div>
         <LineChart data={series} keys={['physical', 'mental', 'social']} colors={DOMAIN_COLORS} names={DOMAIN_NAMES} yMin={1} yMax={5} />
         <p className="hint">1~5점, 높을수록 좋아요. 육체는 가장 심한 통증 강도로, 정신은 기분·스트레스·불안으로, 사회는 대화의 질·외로움으로 계산해요.</p>
+      </section>
+
+      <section className="card">
+        <h2>🚭 흡연 욕구와 흡연량</h2>
+        <LineChart data={series} keys={['craving', 'smoke']} colors={{ craving: '#d97706', smoke: '#475569' }} names={{ craving: '흡연 욕구(1~5)', smoke: '흡연(개비)' }} yMin={0} yMax={Math.max(5, ...series.map((s) => s.smoke || 0))} />
+        <p className="hint">금연 초기 2~4주 동안 욕구가 높다가 점점 줄어드는 게 보통이에요.</p>
       </section>
 
       <section className="card">

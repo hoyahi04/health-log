@@ -8,6 +8,7 @@ export const VIEWS = [
   { id: 'back', label: '뒷면', viewBox: '20 0 160 445' },
   { id: 'face', label: '얼굴', viewBox: '10 0 180 240' },
   { id: 'organs', label: '장기', viewBox: '30 0 140 300' },
+  { id: 'mouth', label: '치아', viewBox: '20 4 160 232' },
 ]
 
 const mirrored = (view) => view !== 'back'
@@ -111,10 +112,39 @@ const ORGANS = [
   one('organs', 'genital', '생식기', ['ellipse', 100, 272, 10, 7]),
 ]
 
+// 치아: 환자를 마주 보는 방향이라 보는 사람 기준 왼쪽이 몸의 오른쪽이에요.
+function arcSeg(cx, cy, rx, ry, a0, a1, w) {
+  const pt = (a, k) => {
+    const t = (a * Math.PI) / 180
+    return [(cx + (rx + k) * Math.cos(t)).toFixed(1), (cy + (ry + k) * Math.sin(t)).toFixed(1)]
+  }
+  const n = 8, outer = [], inner = []
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n
+    outer.push(pt(a, w / 2)); inner.push(pt(a, -w / 2))
+  }
+  return 'M' + outer.map((p) => p.join(' ')).join(' L') + ' L' + inner.reverse().map((p) => p.join(' ')).join(' L') + ' Z'
+}
+function arch(jaw, cx, cy, ry, segs) {
+  const jawName = jaw === 'upper' ? '위' : '아래'
+  return segs.map(([a0, a1, key, side]) => ({
+    id: `mouth_${jaw}_${key}${side ? '_' + side : ''}`,
+    view: 'mouth',
+    name: `${side ? sideName[side] + ' ' : ''}${jawName} ${{ wisdom: '사랑니 쪽', molar: '어금니', front: '앞니·송곳니' }[key]}`,
+    shape: ['path', arcSeg(cx, cy, 58, ry, a0, a1, 20)],
+  }))
+}
+const MOUTH = [
+  ...arch('upper', 100, 88, 50, [[168, 190, 'wisdom', 'r'], [191, 235, 'molar', 'r'], [236, 304, 'front'], [305, 349, 'molar', 'l'], [350, 372, 'wisdom', 'l']]),
+  ...arch('lower', 100, 150, 50, [[192, 170, 'wisdom', 'r'], [169, 125, 'molar', 'r'], [124, 56, 'front'], [55, 11, 'molar', 'l'], [10, -12, 'wisdom', 'l']]),
+  one('mouth', 'palate', '입천장', ['ellipse', 100, 72, 26, 16]),
+  one('mouth', 'tongue', '혀', ['ellipse', 100, 168, 26, 16]),
+]
+
 // 화면 밖 부위 (전신 증상)
 const GENERAL = [{ id: 'general_whole', view: 'general', name: '전신(몸살·열·피로)', shape: null }]
 
-export const REGIONS = [...FRONT, ...BACK, ...FACE, ...ORGANS, ...GENERAL]
+export const REGIONS = [...FRONT, ...BACK, ...FACE, ...ORGANS, ...MOUTH, ...GENERAL]
 
 // 예전 버전 부위 이름 (기존 기록 표시용)
 const LEGACY = {
@@ -128,7 +158,7 @@ export const REGION_BY_ID = {
 
 export const PAIN_TYPES = [
   '뻐근함', '찌릿함', '쑤심', '욱신거림', '저림', '결림', '당김', '따가움',
-  '화끈거림', '가려움', '부음', '더부룩함', '메스꺼움', '답답함', '기타',
+  '화끈거림', '가려움', '부음', '더부룩함', '메스꺼움', '속쓰림', '답답함', '어지러움', '기타',
 ]
 
 export const INTENSITY_COLORS = ['#e2e8f0', '#fde68a', '#fbbf24', '#f97316', '#dc2626', '#7f1d1d']

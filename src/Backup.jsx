@@ -26,7 +26,7 @@ export default function Backup({ data, setData }) {
       if (!parsed || typeof parsed.entries !== 'object') throw new Error('형식이 맞지 않아요')
       const incoming = Object.keys(parsed.entries).length
       // 같은 날짜는 가져온 파일 기준으로 덮어써요
-      setData({ version: 1, entries: { ...data.entries, ...parsed.entries } })
+      setData({ version: 1, settings: { ...(data.settings || {}), ...(parsed.settings || {}) }, entries: { ...data.entries, ...parsed.entries } })
       setMsg(`${incoming}일치 기록을 가져왔어요. 같은 날짜는 파일 내용으로 바뀌었어요.`)
     } catch (err) {
       setMsg('가져오기 실패: ' + err.message)
@@ -37,7 +37,7 @@ export default function Backup({ data, setData }) {
     if (!count) return
     const typed = prompt(`모든 기록(${count}일치)을 지우려면 "삭제"라고 입력하세요. 먼저 내보내기를 해두세요.`)
     if (typed === '삭제') {
-      setData({ version: 1, entries: {} })
+      setData({ version: 1, settings: {}, entries: {} })
       setMsg('모든 기록을 지웠어요.')
     }
   }

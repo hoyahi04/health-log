@@ -7,6 +7,7 @@ import { normalizeEntry } from './storage.js'
 const LOG_VIEWS = [
   { id: '3d', label: '3D 전신' },
   { id: 'face', label: '얼굴 상세' },
+  { id: 'mouth', label: '치아' },
   { id: 'organs', label: '장기' },
 ]
 
@@ -176,7 +177,7 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
                         className="linkish"
                         onClick={() => {
                           const rv = REGION_BY_ID[id]?.view
-                          if (rv === 'organs' || (rv === 'face' && view === 'face')) setView(rv)
+                          if (rv === 'organs' || rv === 'mouth' || (rv === 'face' && view === 'face')) setView(rv)
                           else if (rv === 'front' || rv === 'back' || rv === 'face') setView('3d')
                           setSelected(id)
                         }}
@@ -222,10 +223,17 @@ export default function DailyLog({ date, setDate, entry, onChange }) {
           <NumberField label="수면" unit="시간" step={0.5} value={e.common.sleep} onChange={(v) => update('common', { sleep: v })} />
           <NumberField label="운동" unit="분" step={5} value={e.common.exercise} onChange={(v) => update('common', { exercise: v })} />
           <NumberField label="음주" unit="잔" value={e.common.alcohol} onChange={(v) => update('common', { alcohol: v })} />
+          <NumberField label="커피" unit="잔" value={e.common.coffee} onChange={(v) => update('common', { coffee: v })} />
+          <NumberField label="흡연" unit="개비" value={e.common.smoke} onChange={(v) => update('common', { smoke: v })} />
         </div>
+        <Scale label="흡연 욕구" low="거의 없음" high="참기 힘듦" value={e.common.craving} onChange={(v) => update('common', { craving: v })} />
         <label className="field col">
           <span>복용 약</span>
           <input type="text" placeholder="예: 타이레놀 500mg 1정" value={e.common.meds} onChange={(ev) => update('common', { meds: ev.target.value })} />
+        </label>
+        <label className="field col">
+          <span>몸 상태 메모</span>
+          <textarea rows="2" placeholder="예: 퇴근 후 피로감이 줄었음" value={e.common.note} onChange={(ev) => update('common', { note: ev.target.value })} />
         </label>
       </section>
     </div>

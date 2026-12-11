@@ -61,6 +61,16 @@ function Silhouette({ view }) {
       </g>
     )
   }
+  if (view === 'mouth') {
+    return (
+      <g className="mouth-labels">
+        <text x="100" y="16" textAnchor="middle">윗니</text>
+        <text x="100" y="232" textAnchor="middle">아랫니</text>
+        <text x="24" y="122" textAnchor="start">← 내 오른쪽</text>
+        <text x="176" y="122" textAnchor="end">내 왼쪽 →</text>
+      </g>
+    )
+  }
   if (view === 'organs') {
     return (
       <g className="silhouette">
