@@ -128,3 +128,4 @@ h1 { display: flex; align-items: center; gap: 8px; }
 .sync-badge.s-ok { background: #ecfdf5; color: #047857; }
 .sync-badge.s-error { background: #fef2f2; color: var(--danger); }
 input.email { flex: 1; min-width: 200px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.baseline { margin: 4px 0 0; padding-left: 18px; } .baseline li { padding: 2px 0; }

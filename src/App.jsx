@@ -6,6 +6,7 @@ import History from './History.jsx'
 import Stats from './Stats.jsx'
 import Backup from './Backup.jsx'
 import QuitCard from './QuitCard.jsx'
+import BaselineCard from './BaselineCard.jsx'
 import { loadData, saveData, todayStr, isEntryEmpty, readHashImport, mergeIncoming } from './storage.js'
 
 const TABS = [
@@ -23,6 +24,7 @@ export default function App() {
     history.replaceState(null, '', location.pathname + location.search)
     const items = Object.keys(inc.entries || {}).sort()
     if (inc.settings?.quitDate) items.push('금연 시작일 ' + inc.settings.quitDate)
+    if (inc.settings?.baseline) items.push('평소 건강 상태')
     window.__imported = items
     return mergeIncoming(d, inc)
   })
@@ -113,6 +115,10 @@ export default function App() {
               quitDate={data.settings?.quitDate || ''}
               entries={data.entries}
               onChange={(quitDate) => setData((d) => ({ ...d, settings: { ...(d.settings || {}), quitDate, updatedAt: Date.now() } }))}
+            />
+            <BaselineCard
+              value={data.settings?.baseline || ''}
+              onChange={(baseline) => setData((d) => ({ ...d, settings: { ...(d.settings || {}), baseline, updatedAt: Date.now() } }))}
             />
             <DailyLog date={date} setDate={setDate} entry={data.entries[date]} onChange={setEntry} />
           </>
